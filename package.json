@@ -1,0 +1,20 @@
+{
+  "name": "hancodeai",
+  "version": "0.1.0",
+  "description": "Self-hosted AI record correction and plagiarism-risk review API for Luogu, VJudge and AtCoder.",
+  "type": "module",
+  "private": false,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "test": "node --test test/*.test.js",
+    "verify": "node scripts/verify.mjs",
+    "scan:secrets": "node scripts/scan-secrets.mjs"
+  },
+  "dependencies": {
+    "express": "^4.22.2"
+  }
+}

@@ -1,0 +1,21 @@
+services:
+  hancodeai:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HANCODEAI_CONTAINER: "true"
+      HANCODEAI_HOST: "0.0.0.0"
+      HANCODEAI_PORT: "3927"
+    ports:
+      - "127.0.0.1:${HANCODEAI_PORT:-3927}:3927"
+    volumes:
+      - ./data:/app/data
+      - ./workspace:/app/workspace
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3927/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
