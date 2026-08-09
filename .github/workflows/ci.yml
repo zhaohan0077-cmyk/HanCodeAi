@@ -19,5 +19,6 @@ jobs:
       - run: npm ci
       - run: pip install -r requirements.txt
       - run: npm run verify
+      - run: cp .env.example .env
       - run: docker compose config
       - run: docker build -t hancodeai:ci .

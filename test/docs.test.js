@@ -16,3 +16,17 @@ test('manual GitHub upload guide contains the complete local flow', async () => 
   const text = await fs.readFile('docs/github-upload-guide.md', 'utf8');
   for (const command of ['git init -b main', 'git add .', 'git diff --cached --check', 'git remote add origin', 'git push -u origin main', 'git tag v0.1.0']) assert.ok(text.includes(command), command);
 });
+
+test('README clone command points to the public repository', async () => {
+  const text = await fs.readFile('README.md', 'utf8');
+  assert.match(text, /git clone https:\/\/github\.com\/zhaohan0077-cmyk\/HanCodeAi\.git/);
+  assert.doesNotMatch(text, /YOUR_GITHUB_NAME/);
+});
+
+test('CI creates an untracked env file before validating Compose', async () => {
+  const text = await fs.readFile('.github/workflows/ci.yml', 'utf8');
+  const envIndex = text.indexOf('cp .env.example .env');
+  const composeIndex = text.indexOf('docker compose config');
+  assert.ok(envIndex >= 0, 'CI must create .env from the public template');
+  assert.ok(envIndex < composeIndex, 'CI must create .env before Compose validation');
+});

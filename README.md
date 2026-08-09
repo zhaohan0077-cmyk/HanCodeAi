@@ -30,7 +30,7 @@ HanCodeAi 是一个面向算法竞赛教学与训练的完全自托管 HTTP API�
 要求：Linux、Docker、Docker Compose、OpenSSL。
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_NAME/HanCodeAi.git
+git clone https://github.com/zhaohan0077-cmyk/HanCodeAi.git
 cd HanCodeAi
 chmod +x scripts/*.sh
 ./scripts/install.sh
