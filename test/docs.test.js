@@ -30,3 +30,10 @@ test('CI creates an untracked env file before validating Compose', async () => {
   assert.ok(envIndex >= 0, 'CI must create .env from the public template');
   assert.ok(envIndex < composeIndex, 'CI must create .env before Compose validation');
 });
+
+test('CI uses the current Node 24 based official actions', async () => {
+  const text = await fs.readFile('.github/workflows/ci.yml', 'utf8');
+  for (const action of ['actions/checkout@v7', 'actions/setup-node@v7', 'actions/setup-python@v7']) {
+    assert.ok(text.includes(action), action);
+  }
+});
