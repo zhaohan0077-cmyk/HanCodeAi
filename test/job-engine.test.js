@@ -30,3 +30,19 @@ test('student jobs reserve quota and remain private', async () => {
   assert.equal(engine.get(job.id, { username: 's2', role: 'student' }), null);
   assert.equal((await quotas.get('s1')).daily.used, 1);
 });
+
+test('job submission rejects missing browser configuration before reserving quota', async () => {
+  const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), 'hancodeai-readiness-'));
+  const quotas = new QuotaStore(rootDir);
+  await quotas.createStudent('s1', { daily: 1, weekly: 1 });
+  const settingsStore = { getCredentialsForUser: async () => ({ ai: {}, credentials: {} }) };
+  const engine = new JobEngine({ rootDir, quotaStore: quotas, settingsStore, runners: { 'luogu-record-fix': async () => ({}) } });
+  await assert.rejects(
+    () => engine.submit({ user: { username: 's1', role: 'student' }, workflow: 'luogu-record-fix', target: '123' }),
+    error => error.code === 'WORKFLOW_CONFIGURATION_REQUIRED' && error.status === 409,
+  );
+  assert.equal((await quotas.get('s1')).daily.reserved, 0);
+  const listed = await engine.listWorkflows({ username: 's1', role: 'student' });
+  assert.equal(listed[0].ready, false);
+  assert.deepEqual(listed[0].missing, ['aiBaseUrl', 'aiApiKey', 'recordFixModel', 'luoguCookie']);
+});

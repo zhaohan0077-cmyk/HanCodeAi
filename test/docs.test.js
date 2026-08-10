@@ -10,11 +10,25 @@ test('README leads with record correction, quotas, then plagiarism', async () =>
   assert.match(text, /127\.0\.0\.1:3927/);
   assert.match(text, /Codex|Hermes/);
   assert.match(text, /无遥测/);
+  assert.match(text, /网页|浏览器/);
+  assert.match(text, /设置/);
+  assert.doesNotMatch(text, /编辑[^\n]*\.env[^\n]*(?:AI|Cookie)/i);
 });
 
-test('manual GitHub upload guide contains the complete local flow', async () => {
+test('agent guide completes installation through private browser settings', async () => {
+  const text = await fs.readFile('docs/agent-install.md', 'utf8');
+  assert.match(text, /浏览器/);
+  assert.match(text, /SSH.*端口转发/i);
+  assert.match(text, /不要.*聊天.*(?:API Key|Cookie)/i);
+  assert.match(text, /洛谷.*VJudge.*AtCoder/s);
+  assert.match(text, /HTTP.*不代表.*工作流/s);
+});
+
+test('manual GitHub upload guide covers safe replacement and fresh repository flows', async () => {
   const text = await fs.readFile('docs/github-upload-guide.md', 'utf8');
-  for (const command of ['git init -b main', 'git add .', 'git diff --cached --check', 'git remote add origin', 'git push -u origin main', 'git tag v0.1.0']) assert.ok(text.includes(command), command);
+  for (const command of ['git add -A', 'git init -b main', 'git add .', 'git diff --cached --check', 'git remote add origin', 'git push -u origin main', 'git tag -a v0.2.0']) assert.ok(text.includes(command), command);
+  assert.match(text, /zhaohan0077-cmyk\/HanCodeAi/);
+  assert.match(text, /保留本地仓库里的 `.git`/);
 });
 
 test('README clone command points to the public repository', async () => {

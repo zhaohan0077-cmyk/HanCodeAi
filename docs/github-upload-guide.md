@@ -1,44 +1,57 @@
 # 手动上传 HanCodeAi 到 GitHub
 
-## 1. 最终本地检查
+正式仓库：`https://github.com/zhaohan0077-cmyk/HanCodeAi`
 
-在 `开源版` 目录运行：
+## 1. 在已有本地仓库中替换文件
+
+如果 GitHub 上已经有旧的 HanCodeAi，保留本地仓库里的 `.git` 文件夹，只把新交付包中的其他文件复制进去并覆盖旧文件。不要把交付包解压到 `.git` 里面。
+
+在仓库目录运行：
 
 ```bash
 npm ci
 npm run verify
-git init -b main
-git add .
 git status --short
+git add -A
 git diff --cached --check
 npm run scan:secrets
+git status --short
 ```
 
-确认列表中没有 `.env`、`data/*.json`、`workspace/runs`、压缩包、密钥或任何真实数据。
-
-## 2. 创建空 GitHub 仓库
-
-登录 GitHub，点击 **New repository**，Repository name 填 `HanCodeAi`，选择 Public。不要勾选自动创建 README、LICENSE 或 `.gitignore`，因为本地已经具备这些文件。
-
-## 3. 首次提交
+确认列表中没有 `.env`、`data/*.json`、`workspace/runs`、压缩包、密钥或任何真实数据，然后提交网页版本：
 
 ```bash
-git commit -m "feat: publish HanCodeAi 0.1.0"
-git remote add origin https://github.com/你的用户名/HanCodeAi.git
+git commit -m "feat: publish HanCodeAi 0.2.0 web edition"
+git push origin main
+```
+
+## 2. 新建仓库时的流程
+
+仅在本地目录还没有 `.git` 时执行：
+
+```bash
+git init -b main
+git add .
+git diff --cached --check
+npm run scan:secrets
+git commit -m "feat: publish HanCodeAi 0.2.0 web edition"
+git remote add origin https://github.com/zhaohan0077-cmyk/HanCodeAi.git
 git push -u origin main
 ```
 
-如果使用 SSH，把远程地址换成 `git@github.com:你的用户名/HanCodeAi.git`。
+GitHub 仓库必须选择 Public；不要让 GitHub 自动创建 README、LICENSE 或 `.gitignore`，这些文件已经包含在交付包中。
 
-## 4. 发布 v0.1.0
+## 3. 发布 v0.2.0
+
+旧的 `v0.1.0` 是 API-only 预览候选，不要覆盖或复用旧标签。为网页版本创建新标签：
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag -a v0.2.0 -m "HanCodeAi v0.2.0 web edition"
+git push origin v0.2.0
 ```
 
-在 GitHub 的 Releases 页面选择 **Draft a new release**，选择 `v0.1.0`，标题填写 `HanCodeAi v0.1.0`，粘贴 `docs/launch-copy.md` 中的首发说明后发布。
+在 GitHub 的 Releases 页面选择 **Draft a new release**，选择 `v0.2.0`，标题填写 `HanCodeAi v0.2.0`，粘贴 `docs/launch-copy.md` 中的首发说明后发布。
 
-## 5. 仓库设置
+## 4. 仓库设置
 
-在 Settings → Branches 为 `main` 添加保护规则，要求 Pull Request 和 CI 通过；在 Security 中启用依赖安全更新。绝不要在 GitHub Secrets 中放平台 Cookie，除非以后确实建立隔离且可信的私有部署流程。
+在 Settings → Branches 为 `main` 添加保护规则，要求 Pull Request 和 CI 通过；在 Security 中启用依赖安全更新。绝不要在 GitHub Secrets 中放平台 Cookie、AI Key 或生产数据。

@@ -1,7 +1,7 @@
 {
   "name": "hancodeai",
-  "version": "0.1.0",
-  "description": "Self-hosted AI record correction and plagiarism-risk review API for Luogu, VJudge and AtCoder.",
+  "version": "0.2.0",
+  "description": "Self-hosted web workbench and API for AI record correction and plagiarism-risk review.",
   "type": "module",
   "private": false,
   "license": "Apache-2.0",

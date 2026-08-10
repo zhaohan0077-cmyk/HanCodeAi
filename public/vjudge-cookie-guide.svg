@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">VJudge Cookie 获取指南</title><desc id="desc">在浏览器开发者工具中找到 VJudge JSESSIONID，但不要分享它。</desc>
+  <rect width="1200" height="680" rx="28" fill="#f6f3fa"/><rect x="58" y="55" width="1084" height="570" rx="22" fill="#fff" stroke="#e3ddec" stroke-width="3"/>
+  <text x="105" y="125" font-family="sans-serif" font-size="36" font-weight="700" fill="#241d2e">VJudge Cookie 获取指南</text><text x="105" y="165" font-family="sans-serif" font-size="20" fill="#6e6678">凭据只填写到你自己的 HanCodeAi 网页设置，不要发送给任何人。</text>
+  <g font-family="sans-serif"><circle cx="132" cy="245" r="28" fill="#7656a4"/><text x="123" y="254" font-size="24" fill="#fff">1</text><text x="185" y="252" font-size="25" fill="#241d2e">登录 VJudge，在页面按 F12 打开开发者工具</text>
+  <circle cx="132" cy="335" r="28" fill="#7656a4"/><text x="123" y="344" font-size="24" fill="#fff">2</text><text x="185" y="342" font-size="25" fill="#241d2e">进入 Application（应用）→ Cookies → vjudge.net</text>
+  <circle cx="132" cy="425" r="28" fill="#7656a4"/><text x="123" y="434" font-size="24" fill="#fff">3</text><text x="185" y="432" font-size="25" fill="#241d2e">复制当前会话 JSESSIONID 的 Value</text>
+  <rect x="185" y="477" width="865" height="86" rx="14" fill="#f2edf8"/><text x="215" y="515" font-size="21" fill="#7656a4">HanCodeAi → 我的 → 平台凭据 → VJudge Cookie</text><text x="215" y="548" font-size="18" fill="#6e6678">Cookie 失效后重新登录 VJudge 并更新。</text></g>
+</svg>

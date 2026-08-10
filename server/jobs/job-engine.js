@@ -1,13 +1,15 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { canRunWorkflow, getWorkflow } from './workflow-definitions.js';
+import { canRunWorkflow, getWorkflow, listWorkflowsForRole } from './workflow-definitions.js';
+import { evaluateWorkflowReadiness } from './readiness.js';
 
 export class JobEngine {
-  constructor({ rootDir, quotaStore, runners = {}, maxRunning = 3 }) {
+  constructor({ rootDir, quotaStore, settingsStore = null, runners = {}, maxRunning = 3 }) {
     this.rootDir = rootDir;
     this.runsDir = path.join(rootDir, 'workspace', 'runs');
     this.quotaStore = quotaStore;
+    this.settingsStore = settingsStore;
     this.runners = runners;
     this.maxRunning = maxRunning;
     this.jobs = new Map();
@@ -19,6 +21,10 @@ export class JobEngine {
   async submit({ user, workflow, target, options = {} }) {
     if (!canRunWorkflow(user?.role, workflow)) throw jobError('WORKFLOW_FORBIDDEN', 'Workflow is not available for this account', 403);
     if (!this.runners[workflow]) throw jobError('WORKFLOW_UNAVAILABLE', 'Workflow runner is not configured', 503);
+    if (this.settingsStore) {
+      const readiness = evaluateWorkflowReadiness(workflow, await this.settingsStore.getCredentialsForUser(user));
+      if (!readiness.ready) throw jobError('WORKFLOW_CONFIGURATION_REQUIRED', readiness.message, 409);
+    }
     const cleanTarget = String(target || '').trim();
     if (!cleanTarget || cleanTarget.length > 1000) throw jobError('INVALID_TARGET', 'A valid target is required');
     const id = crypto.randomUUID();
@@ -38,6 +44,15 @@ export class JobEngine {
   }
 
   list(user) { return [...this.jobs.values()].filter(job => canView(job, user)).map(job => publicJob(job, user)); }
+  async listWorkflows(user) {
+    const definitions = listWorkflowsForRole(user?.role);
+    if (!this.settingsStore) return definitions.map(item => ({ ...item, ready: true, missing: [], readinessMessage: '配置已就绪' }));
+    const runtime = await this.settingsStore.getCredentialsForUser(user);
+    return definitions.map(item => {
+      const readiness = evaluateWorkflowReadiness(item.id, runtime);
+      return { ...item, ready: readiness.ready, missing: readiness.missing, readinessMessage: readiness.message };
+    });
+  }
   get(id, user) { const job = this.jobs.get(id); return job && canView(job, user) ? publicJob(job, user) : null; }
   getInternal(id, user) { const job = this.jobs.get(id); return job && canView(job, user) ? job : null; }
 

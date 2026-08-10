@@ -4,11 +4,11 @@ import path from 'node:path';
 
 const IDS = ['luogu-record-fix', 'vjudge-record-fix', 'atcoder-record-fix', 'luogu-plagiarism-check', 'vjudge-plagiarism-check'];
 
-export function createRunners({ rootDir, config }) {
-  return Object.fromEntries(IDS.map(id => [id, context => runPython(id, context, rootDir, config)]));
+export function createRunners({ rootDir, config, settings = null }) {
+  return Object.fromEntries(IDS.map(id => [id, context => runPython(id, context, rootDir, config, settings)]));
 }
 
-async function runPython(workflow, { job, runDir, log }, rootDir, config) {
+async function runPython(workflow, { job, runDir, log }, rootDir, config, settings) {
   const inputFile = path.join(runDir, 'input.json');
   const outputFile = path.join(runDir, 'output.json');
   await fs.writeFile(inputFile, JSON.stringify({
@@ -16,16 +16,19 @@ async function runPython(workflow, { job, runDir, log }, rootDir, config) {
     actor: { username: job.owner, role: job.ownerRole },
   }), { mode: 0o600 });
   log('正在采集目标平台数据');
+  const runtime = settings
+    ? await settings.getCredentialsForUser({ username: job.owner, role: job.ownerRole })
+    : { ai: config.ai || {}, credentials: config.credentials || {} };
   const env = {
     ...process.env,
-    HANCODEAI_AI_BASE_URL: config.ai.baseUrl,
-    HANCODEAI_AI_API_KEY: config.ai.apiKey,
-    HANCODEAI_RECORD_FIX_MODEL: config.ai.recordFixModel,
-    HANCODEAI_PLAGIARISM_MODEL: config.ai.plagiarismModel,
-    HANCODEAI_LUOGU_CLIENT_ID: config.credentials.luoguClientId,
-    HANCODEAI_LUOGU_UID: config.credentials.luoguUid,
-    HANCODEAI_VJUDGE_JSESSIONID: config.credentials.vjudgeJsessionId,
-    HANCODEAI_ATCODER_REVEL_SESSION: config.credentials.atcoderRevelSession,
+    HANCODEAI_AI_BASE_URL: runtime.ai.baseUrl,
+    HANCODEAI_AI_API_KEY: runtime.ai.apiKey,
+    HANCODEAI_RECORD_FIX_MODEL: runtime.ai.recordFixModel,
+    HANCODEAI_PLAGIARISM_MODEL: runtime.ai.plagiarismModel,
+    HANCODEAI_LUOGU_CLIENT_ID: runtime.credentials.luoguClientId,
+    HANCODEAI_LUOGU_UID: runtime.credentials.luoguUid,
+    HANCODEAI_VJUDGE_JSESSIONID: runtime.credentials.vjudgeJsessionId,
+    HANCODEAI_ATCODER_REVEL_SESSION: runtime.credentials.atcoderRevelSession,
   };
   await spawnChecked(config.pythonBin, [path.join(rootDir, 'workflows', 'run.py'), inputFile, outputFile], { cwd: runDir, env });
   const result = JSON.parse(await fs.readFile(outputFile, 'utf8'));

@@ -5,6 +5,7 @@ COPY package.json package-lock.json* requirements.txt ./
 RUN npm ci --omit=dev && pip3 install --break-system-packages --no-cache-dir -r requirements.txt
 COPY server ./server
 COPY workflows ./workflows
+COPY public ./public
 RUN mkdir -p /app/data /app/workspace/runs && chown -R node:node /app
 USER node
 ENV HANCODEAI_CONTAINER=true HANCODEAI_HOST=0.0.0.0 HANCODEAI_PORT=3927 HANCODEAI_PYTHON_BIN=python3

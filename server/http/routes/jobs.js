@@ -3,7 +3,10 @@ import path from 'node:path';
 import { listWorkflowsForRole } from '../../jobs/workflow-definitions.js';
 
 export function registerJobRoutes(app, { auth, engine }) {
-  app.get('/api/v1/workflows', auth.requireLogin, (req, res) => res.json({ workflows: listWorkflowsForRole(req.user.role) }));
+  app.get('/api/v1/workflows', auth.requireLogin, async (req, res, next) => {
+    try { res.json({ workflows: engine.listWorkflows ? await engine.listWorkflows(req.user) : listWorkflowsForRole(req.user.role) }); }
+    catch (error) { next(error); }
+  });
   app.post('/api/v1/jobs', auth.requireLogin, async (req, res, next) => {
     try { res.status(202).json({ job: await engine.submit({ user: req.user, workflow: req.body?.workflow, target: req.body?.target, options: req.body?.options }) }); }
     catch (error) { next(error); }

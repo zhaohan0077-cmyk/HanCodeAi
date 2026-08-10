@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>HanCodeAi · 算法竞赛 AI 工作台</title>
+  <link rel="icon" href="/app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main class="shell guest-mode" id="appShell">
+    <header class="topbar">
+      <button class="brand" id="brandButton" type="button" aria-label="返回工作台">
+        <img src="/app-icon.svg" alt=""><span><strong>HanCodeAi</strong><small>SELF-HOSTED WORKBENCH</small></span>
+      </button>
+      <nav class="desktop-nav" aria-label="主导航">
+        <button class="nav-button active" data-page="home" type="button">工作台</button>
+        <button class="nav-button auth-only" data-page="queue" type="button">任务队列</button>
+        <button class="nav-button auth-only" data-page="settings" type="button">我的</button>
+        <button class="nav-button admin-only" data-page="account" type="button">学生管理</button>
+      </nav>
+      <div class="top-actions">
+        <span class="user-badge auth-only" id="userBadge"></span>
+        <button class="button ghost auth-only" id="logoutButton" type="button">退出</button>
+        <button class="button primary guest-only" id="loginButton" type="button">登录</button>
+      </div>
+    </header>
+
+    <section class="page active" id="homePage">
+      <header class="hero">
+        <div><p class="eyebrow">CODE REVIEW, UNDER YOUR CONTROL</p><h1>让评测记录订正与查重，<br><em>留在自己的服务器。</em></h1>
+          <p class="hero-copy">面向洛谷、VJudge 与 AtCoder 的自托管工作台。账号、Cookie、模型配置、学生代码和结果全部由你掌握。</p></div>
+        <aside class="hero-status"><span class="pulse"></span><div><small>INSTANCE STATUS</small><strong id="instanceStatus">等待登录</strong><p id="instanceHint">登录后查看工作流配置状态</p></div></aside>
+      </header>
+      <div class="section-heading"><div><p class="eyebrow">WORKFLOWS</p><h2 id="workflowHeading">评测记录订正</h2></div><p id="workflowSummary">选择平台，提交你有权访问的评测记录。</p></div>
+      <div class="workflow-grid" id="workflowGrid" aria-live="polite"></div>
+      <section class="principles">
+        <article><span>01</span><h3>完全自托管</h3><p>不依赖作者服务器，不遥测，不远程激活。</p></article>
+        <article><span>02</span><h3>学生额度</h3><p>日、周与临时额度均在本实例本地结算。</p></article>
+        <article><span>03</span><h3>人工复核</h3><p>查重结果仅作为风险线索，不能自动认定违规。</p></article>
+      </section>
+    </section>
+
+    <section class="page" id="queuePage">
+      <div class="page-title"><div><p class="eyebrow">JOB LEDGER</p><h1>任务队列</h1><p>跟踪执行状态、查看日志并下载产物。</p></div><button class="button ghost" id="refreshJobsButton" type="button">立即刷新</button></div>
+      <div class="segmented" id="queueFilters"><button class="active" data-filter="all">全部</button><button data-filter="active">进行中</button><button data-filter="finished">已结束</button></div>
+      <div class="job-list" id="jobList"></div>
+    </section>
+
+    <section class="page" id="settingsPage">
+      <div class="page-title"><div><p class="eyebrow">LOCAL CONTROL</p><h1>我的与设置</h1><p>秘密只保存在当前部署，不会在保存后回显。</p></div></div>
+      <div class="settings-layout">
+        <aside class="settings-nav"><button class="active" data-settings-panel="profile">账号</button><button class="admin-only" data-settings-panel="models">模型</button><button data-settings-panel="cookies">平台凭据</button><button class="student-only" data-settings-panel="quota">我的额度</button></aside>
+        <div class="settings-content">
+          <section class="settings-panel active" data-panel="profile"><div class="panel-heading"><div><h2>账号安全</h2><p>修改当前本地账号的登录密码。</p></div></div>
+            <form id="passwordForm" class="form-grid narrow"><label>当前密码<input name="currentPassword" type="password" autocomplete="current-password" required></label><label>新密码<input name="newPassword" type="password" autocomplete="new-password" minlength="8" required></label><button class="button primary" type="submit">更新密码</button></form>
+          </section>
+          <section class="settings-panel admin-only" data-panel="models"><div class="panel-heading"><div><h2>模型连接</h2><p>兼容 OpenAI Chat Completions 的服务地址与模型名称。</p></div><span class="status-pill" id="aiSavedStatus">未读取</span></div>
+            <form id="modelForm" class="form-grid"><label class="span-2">AI Base URL<input name="aiBaseUrl" type="url" placeholder="https://your-ai-service.invalid/v1"></label><label class="span-2">AI API Key<input name="aiApiKey" type="password" autocomplete="new-password" placeholder="留空保留已有值"></label><label>订正模型<input name="recordFixModel" placeholder="用于三种评测记录订正"></label><label>查重模型<input name="plagiarismModel" placeholder="用于两种查重"></label><label class="check-row span-2"><input name="clearAiApiKey" type="checkbox">清除已经保存的 AI API Key</label><button class="button primary" type="submit">保存模型设置</button></form>
+          </section>
+          <section class="settings-panel" data-panel="cookies"><div class="panel-heading"><div><h2>平台凭据</h2><p id="cookieOwnerHint">每个平台只影响依赖它的工作流。</p></div></div>
+            <form id="cookieForm" class="credential-stack">
+              <article class="credential-card"><div><span class="platform-mark luogu">L</span><div><h3>洛谷 Cookie</h3><p>需要同时填写 <code>__client_id</code> 与 <code>_uid</code></p></div><span class="status-pill" id="luoguSavedStatus">未保存</span></div><div class="form-grid"><label>__client_id<input name="luoguClientId" type="password" autocomplete="new-password" placeholder="留空保留已有值"></label><label>_uid<input name="luoguUid" type="password" autocomplete="new-password" placeholder="留空保留已有值"></label></div><footer><button class="text-button" data-guide="luogu" type="button">查看获取指南</button><label class="check-row"><input name="clearLuogu" type="checkbox">清除</label></footer></article>
+              <article class="credential-card"><div><span class="platform-mark vjudge">V</span><div><h3>VJudge Cookie</h3><p>填写登录后的 <code>JSESSIONID</code></p></div><span class="status-pill" id="vjudgeSavedStatus">未保存</span></div><label>JSESSIONID<input name="vjudgeJsessionId" type="password" autocomplete="new-password" placeholder="留空保留已有值"></label><footer><button class="text-button" data-guide="vjudge" type="button">查看获取指南</button><label class="check-row"><input name="clearVjudge" type="checkbox">清除</label></footer></article>
+              <article class="credential-card"><div><span class="platform-mark atcoder">A</span><div><h3>AtCoder Cookie</h3><p>填写登录后的 <code>REVEL_SESSION</code></p></div><span class="status-pill" id="atcoderSavedStatus">未保存</span></div><label>REVEL_SESSION<input name="atcoderRevelSession" type="password" autocomplete="new-password" placeholder="留空保留已有值"></label><footer><button class="text-button" data-guide="atcoder" type="button">查看获取指南</button><label class="check-row"><input name="clearAtcoder" type="checkbox">清除</label></footer></article>
+              <button class="button primary" type="submit">保存平台凭据</button>
+            </form>
+          </section>
+          <section class="settings-panel student-only" data-panel="quota"><div class="panel-heading"><div><h2>订正额度</h2><p>临时额度优先；任务成功才结算，失败自动释放。</p></div></div><div class="quota-grid" id="quotaGrid"></div></section>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="accountPage">
+      <div class="page-title"><div><p class="eyebrow">STUDENT ACCESS</p><h1>学生管理</h1><p>创建本地学生账号并设置订正额度。</p></div><button class="button primary" id="openCreateStudentButton" type="button">创建学生</button></div>
+      <div class="student-list" id="studentList"></div>
+    </section>
+
+    <nav class="mobile-nav auth-only" aria-label="手机导航"><button class="active" data-page="home">执行</button><button data-page="queue">任务</button><button data-page="settings">我的</button></nav>
+  </main>
+
+  <dialog id="loginDialog"><form id="loginForm" class="dialog-card"><button class="dialog-close" data-close type="button" aria-label="关闭">×</button><p class="eyebrow">WELCOME BACK</p><h2>登录 HanCodeAi</h2><p>使用此实例的管理员或学生账号。</p><label>用户名<input name="username" autocomplete="username" required autofocus></label><label>密码<input name="password" type="password" autocomplete="current-password" required></label><button class="button primary wide" type="submit">登录工作台</button></form></dialog>
+  <dialog id="runDialog"><form id="runForm" class="dialog-card"><button class="dialog-close" data-close type="button" aria-label="关闭">×</button><p class="eyebrow">NEW JOB</p><h2 id="runTitle">提交任务</h2><p id="runHint"></p><input name="workflow" type="hidden"><label id="targetLabel">目标<input name="target" required maxlength="1000"></label><button class="button primary wide" type="submit">提交执行</button></form></dialog>
+  <dialog id="jobDetailDialog"><div class="dialog-card detail-dialog"><button class="dialog-close" data-close type="button" aria-label="关闭">×</button><p class="eyebrow">JOB DETAIL</p><h2 id="detailTitle">任务详情</h2><div id="detailMeta" class="detail-meta"></div><p id="detailSummary" class="summary-box"></p><pre id="detailLogs" class="log-box"></pre><div id="detailArtifacts" class="artifact-list"></div></div></dialog>
+  <dialog id="createStudentDialog"><form id="createStudentForm" class="dialog-card"><button class="dialog-close" data-close type="button" aria-label="关闭">×</button><p class="eyebrow">NEW STUDENT</p><h2>创建学生账号</h2><div class="form-grid"><label>用户名<input name="username" required pattern="[A-Za-z0-9_.-]{2,32}"></label><label>初始密码<input name="password" type="password" minlength="8" required></label><label>日额度<input name="daily" type="number" min="0" value="3" required></label><label>周额度<input name="weekly" type="number" min="0" value="10" required></label></div><button class="button primary wide" type="submit">创建</button></form></dialog>
+  <dialog id="cookieGuideDialog"><div class="dialog-card guide-dialog"><button class="dialog-close" data-close type="button" aria-label="关闭">×</button><p class="eyebrow">COOKIE GUIDE</p><h2 id="guideTitle">获取指南</h2><img id="guideImage" alt="平台 Cookie 获取指南"></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,10 +1,38 @@
 # 智能体安装指南
 
-1. 阅读根目录 `AGENTS.md`。
-2. 确认 Docker Compose 和 OpenSSL 可用，检查目标回环端口是否空闲。
-3. 运行 `chmod +x scripts/*.sh && ./scripts/install.sh`。
-4. 让用户在服务器本地编辑 `.env` 填入自己的凭据；不要要求用户在聊天中发送凭据。
-5. 运行 `docker compose up -d && ./scripts/check.sh`。
-6. 只报告本地地址、容器健康状态和下一步 API 文档，不报告任何秘密。
+本流程适用于 Codex、Hermes 等能够操作用户服务器的智能体。安装服务只是第一阶段；必须继续引导用户完成网页初始化。
 
-不要修改防火墙、Nginx、Caddy、DNS、证书或其他服务。Codex 可使用项目 `AGENTS.md` 读取持久约束，并可通过 `codex exec` 非交互执行明确任务；参见 OpenAI 官方 Codex 文档。
+## 安装
+
+1. 阅读仓库根目录 `AGENTS.md`。
+2. 确认 Docker Compose 与 OpenSSL 可用，并检查目标回环端口未被占用。
+3. 运行 `chmod +x scripts/*.sh && ./scripts/install.sh`。
+4. 保存脚本显示的一次性管理员密码，但不要在总结中复述密码。
+5. 运行 `./scripts/check.sh`，确认 HTTP 与网页服务健康。
+
+不要修改防火墙、Nginx、Caddy、DNS、证书、系统服务或其他容器。
+
+## 浏览器初始化
+
+智能体必须把控制权交给用户，让用户在浏览器后台亲自输入秘密：
+
+1. 本地安装：让用户打开 `http://127.0.0.1:3927`。
+2. 远程安装：引导用户在自己的电脑建立 SSH 端口转发，例如 `ssh -L 3927:127.0.0.1:3927 your-user@your-server`，然后打开同一本地地址。
+3. 让用户登录并进入“我的”。
+4. 引导用户在“模型”中填写 AI Base URL、API Key、订正模型和查重模型。
+5. 引导用户在“平台凭据”中填写自己需要的洛谷、VJudge、AtCoder Cookie。
+6. 回到工作台，确认所需卡片显示“配置已就绪”。
+
+不要要求用户在聊天、命令行参数、日志、截图或总结中发送 API Key、Cookie 或密码。智能体不得读取网页输入值；只根据“已保存/未保存”和工作流就绪状态继续指导。
+
+## 必须向用户解释
+
+- 缺少 AI Base URL 或 API Key：所有 AI 工作流不可用。
+- 缺少订正模型：洛谷、VJudge、AtCoder 评测记录订正不可用。
+- 缺少查重模型：洛谷题单和 VJudge 比赛查重不可用。
+- 缺少洛谷 Cookie：洛谷订正和洛谷查重不可用。
+- 缺少 VJudge Cookie：VJudge 订正和 VJudge 查重不可用。
+- 缺少 AtCoder Cookie：AtCoder 订正不可用。
+- 学生必须保存自己的平台 Cookie，不能使用管理员 Cookie。
+
+HTTP 健康不代表工作流已经就绪。最终报告只能包含本地网页地址、容器健康状态、各类配置是否就绪、仍不可用的功能和文档位置，不得包含任何秘密。

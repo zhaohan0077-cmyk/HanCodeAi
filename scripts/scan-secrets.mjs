@@ -10,6 +10,11 @@ const rules = [
   ['github-token', /\bgh[ps]_[A-Za-z0-9]{30,}\b/],
   ['cookie-assignment', /(?:__client_id|JSESSIONID|REVEL_SESSION)\s*[:=]\s*["'][^"']{8,}["']/i],
   ['private-product-name', new RegExp(['Hey', 'CodeAI'].join(''), 'i')],
+  ['private-server-address', new RegExp(['104', '243', '24', '238'].join('\\.'))],
+  ['private-domain', new RegExp(['heyai', 'zhaohans', 'cn'].join('\\.'), 'i')],
+  ['retired-account', new RegExp(['sjwkk', 'mwjmm-png'].join(''), 'i')],
+  ['private-email-relay', new RegExp(['privaterelay', 'appleid', 'com'].join('\\.'), 'i')],
+  ['private-workspace-path', new RegExp(['临时', '项目'].join(''), 'i')],
 ];
 
 walk(root);

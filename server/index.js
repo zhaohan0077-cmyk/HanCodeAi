@@ -18,7 +18,10 @@ if (!await settings.hasAccounts()) {
   if (!password) throw new Error('HANCODEAI_BOOTSTRAP_PASSWORD is required for the first start');
   await settings.initializeAdmin(username, password);
 }
-const jobs = new JobEngine({ rootDir, quotaStore: quotas, maxRunning: config.maxRunningJobs, runners: createRunners({ rootDir, config }) });
+const jobs = new JobEngine({
+  rootDir, quotaStore: quotas, settingsStore: settings, maxRunning: config.maxRunningJobs,
+  runners: createRunners({ rootDir, config, settings }),
+});
 const app = createApp({ rootDir, config, stores: { settings, quotas }, jobs });
 const server = app.listen(config.port, config.host, () => console.log(`HanCodeAi listening on http://${config.host}:${config.port}`));
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(() => process.exit(0)));
